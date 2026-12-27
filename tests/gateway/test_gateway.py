@@ -44,6 +44,7 @@ EMETTEUR = "https://tasks.example.test"
 JETON_LECTURE = "l" * 40
 JETON_ECRITURE = "e" * 40
 PHRASE = "phrase-de-test-2026"
+EMPREINTE = hacher_phrase(PHRASE)  # PBKDF2 volontairement lent : une fois par fichier, pas par test
 SCOPES_LECTURE = "excalidraw:lecture"
 SCOPES_ECRITURE = "excalidraw:lecture excalidraw:ecriture"
 
@@ -58,7 +59,7 @@ def environ(tmp_path, monkeypatch):
     monkeypatch.setenv("EXCALIDRAW_MCP_UPSTREAM", "http://127.0.0.1:9")  # port ferme
     monkeypatch.setenv("EXCALIDRAW_MCP_OAUTH_DIR", str(tmp_path))
     monkeypatch.setenv("EXCALIDRAW_MCP_TOKEN", JETON_ECRITURE)
-    monkeypatch.setenv("EXCALIDRAW_MCP_CONSENT_HASH", hacher_phrase(PHRASE))
+    monkeypatch.setenv("EXCALIDRAW_MCP_CONSENT_HASH", EMPREINTE)
     return tmp_path
 
 

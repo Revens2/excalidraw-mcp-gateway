@@ -1,0 +1,23 @@
+# Réglages de ci-verif, lancé par .github/workflows/ci.yml.
+
+[[python]]
+nom = "tests de la passerelle"
+requirements = ["requirements.txt"]
+paquets = ["pytest-xdist>=3,<4"]
+commandes = ["python -m pytest -q -n 4 --disable-warnings -p no:cacheprovider"]
+entrees = ["excalidraw_gateway/**", "tests/**", "requirements.txt"]
+
+# L'éditeur est un module écrit dans la page : une faute de syntaxe le rend blanc sans qu'aucun test ne le voie.
+[[etape]]
+nom = "page de l'éditeur"
+commande = '''
+node --experimental-vm-modules --no-warnings -e '
+const fs = require("fs"), vm = require("vm");
+for (const f of process.argv.slice(1))
+  for (const [, type, js] of fs.readFileSync(f, "utf8").matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g))
+    if (/importmap|json/.test(type)) JSON.parse(js);
+    else if (/module/.test(type)) new vm.SourceTextModule(js, { identifier: f });
+    else new vm.Script(js, { filename: f });
+' excalidraw_gateway/statique/*.html
+'''
+entrees = ["excalidraw_gateway/statique/**"]

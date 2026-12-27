@@ -35,6 +35,7 @@ from excalidraw_gateway.politique import (
 from excalidraw_gateway.upstream import classer_ere
 
 EMETTEUR = "https://tasks.example.test"
+EMPREINTE = hacher_phrase("phrase-de-test-2026")  # PBKDF2 volontairement lent : une fois, pas par test
 JETON_LECTURE = "l" * 40
 JETON_ECRITURE = "e" * 40
 MODERNE = "2026-07-28"
@@ -100,7 +101,7 @@ def environ(tmp_path, monkeypatch):
     monkeypatch.setenv("EXCALIDRAW_MCP_UPSTREAM", "http://127.0.0.1:9")
     monkeypatch.setenv("EXCALIDRAW_MCP_OAUTH_DIR", str(tmp_path))
     monkeypatch.setenv("EXCALIDRAW_MCP_TOKEN", JETON_ECRITURE)
-    monkeypatch.setenv("EXCALIDRAW_MCP_CONSENT_HASH", hacher_phrase("phrase-de-test-2026"))
+    monkeypatch.setenv("EXCALIDRAW_MCP_CONSENT_HASH", EMPREINTE)
     return tmp_path
 
 

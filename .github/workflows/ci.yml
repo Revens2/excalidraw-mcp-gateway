@@ -1,0 +1,27 @@
+name: CI
+
+# Tourne sur vps-etude, dans un conteneur jetable. Contrôles : ci-verif (dépôt outils-rust), réglages : .github/ci.toml
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verif:
+    name: Vérification
+    # Une pull request venue d'un fork n'exécute jamais son code sur le VPS.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, forge-etude]
+    timeout-minutes: 45
+    steps:
+      - run: ci-verif
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
